@@ -9,12 +9,13 @@ module Unit_Detection_Hazard(
     input  [3:0] MEM_Dest,
     input        MEM_WB_EN,
 
-    input Forwarding_EN;
+    input Forwarding_EN,
+    input EXE_MEM_R_EN,
 
     output       Hazard
 );
 
-    assign Hazard = Forwarding_EN ? 0 :
+    assign Hazard = (Forwarding_EN & ~EXE_MEM_R_EN) ? 0 :
         ((src1 == EXE_Dest) && EXE_WB_EN) ||
         ((src2 == EXE_Dest) && EXE_WB_EN && Two_src) ||
 
