@@ -16,7 +16,7 @@ module ALU (
     wire Z;
     wire [31:0] inverted_carry;
 
-    assign inverted_carry = ~{31'b0, C_in};
+    assign inverted_carry = {31'b0, ~C_in};
 
     always @(*) begin
         C = 1'b0;

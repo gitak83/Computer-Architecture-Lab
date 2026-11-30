@@ -10,7 +10,7 @@ module ARM_tb;
     always #5 clk = ~clk;         
     initial begin
         #12 rst = 0;              
-        #1000 $stop;
+        #3000 $stop;
     end
 
 endmodule

@@ -56,14 +56,15 @@ module ARM(input clk, input rst);
     wire [3:0]  WB_Dest_out;
 
     // hazard
-    wire Hazard, stall;
-    assign stall = Hazard & ~EXE_B;   // a taken branch overrides the stall
+    wire Hazard;
+    //, stall;
+    //assign stall = Hazard & ~EXE_B;   // a taken branch overrides the stall
 
 
-    IF_Stage IF (.clk(clk), .rst(rst), .freeze(stall), .Branch_taken(EXE_B),
+    IF_Stage IF (.clk(clk), .rst(rst), .freeze(Hazard), .Branch_taken(EXE_B),
                  .BranchAddr(IF_EXE_BranchAddr), .PC(IF_pc), .Instruction(IF_instruction));
 
-    IF_Stage_Reg IF_reg (.clk(clk), .rst(rst), .freeze(stall), .flush(EXE_B),
+    IF_Stage_Reg IF_reg (.clk(clk), .rst(rst), .freeze(Hazard), .flush(EXE_B),
                          .PC_in(IF_pc), .Instruction_in(IF_instruction),
                          .PC(ID_pc), .Instruction(ID_instruction));
 
@@ -195,6 +196,18 @@ module ARM(input clk, input rst);
         .Dest_out(WB_Dest_out)
     );
 
+
+    Unit_Detection_Hazard HazardUnit(
+        .src1(ID_src1),
+        .src2(ID_src2),
+        .Two_src(ID_Two_src),
+        .EXE_Dest(EXE_Dest),
+        .EXE_WB_EN(EXE_WB_EN),
+        .MEM_Dest(MEM_Dest),
+        .MEM_WB_EN(MEM_WB_EN),
+
+        .Hazard(Hazard)
+    );
     
 
 endmodule
