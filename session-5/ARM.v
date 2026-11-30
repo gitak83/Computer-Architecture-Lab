@@ -1,8 +1,10 @@
-module ARM(input clk, input rst);
+module ARM(input clk, input rst, input Forwarding_EN);
     wire [31:0] IF_pc, IF_instruction;
     wire [31:0] ID_pc, ID_instruction;
     wire [31:0] ID_pc_out;
     wire [31:0] EXE_pc, MEM_pc, WB_pc;
+    wire [1:0]  Sel_src1, Sel_src2;
+    wire [31:0] EXE_Val_Rm_fwd;
 
 
     wire [31:0] ID_Val_Rn, ID_Val_Rm;
@@ -130,7 +132,9 @@ module ARM(input clk, input rst);
         .shift_operand(EXE_shift_operand),
         .imm(EXE_imm),
         .signed_imm_24(EXE_signed_imm_24),
-        
+        .Sel_src1(Sel_src1), .Sel_src2(Sel_src2),
+        .MEM_ALU_res(MEM_ALU_res), .WB_Result(WB_Result),
+        .Val_Rm_fwd(EXE_Val_Rm_fwd),
         
         .ALU_res(EXE_ALU_res),
         .branch_address(IF_EXE_BranchAddr),
@@ -142,7 +146,7 @@ module ARM(input clk, input rst);
         .MEM_R_EN(EXE_MEM_R_EN),
         .MEM_W_EN(EXE_MEM_W_EN),
         .ALU_Res(EXE_ALU_res),
-        .Val_Rm(EXE_Val_Rm),
+        .Val_Rm(EXE_Val_Rm_fwd),
         .Dest(EXE_Dest),
 
         .WB_EN_out(MEM_WB_EN),
@@ -152,6 +156,15 @@ module ARM(input clk, input rst);
         .Val_Rm_out(MEM_Val_Rm),
         .Dest_out(MEM_Dest)
     );
+
+    Forwarding_Unit FU (
+    .Forwarding_EN(Forwarding_EN),
+    .src1(EXE_src1), .src2(EXE_src2),
+    .MEM_Dest(MEM_Dest), .MEM_WB_EN(MEM_WB_EN),
+    .WB_Dest(WB_Dest), .WB_WB_EN(WB_WB_EN),
+    .Sel_src1(Sel_src1), .Sel_src2(Sel_src2)
+    );
+
 
     MEM_Stage MEM (
         .clk(clk), .rst(rst),
@@ -205,6 +218,9 @@ module ARM(input clk, input rst);
         .EXE_WB_EN(EXE_WB_EN),
         .MEM_Dest(MEM_Dest),
         .MEM_WB_EN(MEM_WB_EN),
+
+        .Forwarding_EN(Forwarding_EN),
+        .EXE_MEM_R_EN(EXE_MEM_R_EN),
 
         .Hazard(Hazard)
     );
