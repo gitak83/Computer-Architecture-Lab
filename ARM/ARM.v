@@ -40,10 +40,30 @@ module ARM(input clk, input rst);
 
     wire [3:0] EXE_ID_SR;
 
-    IF_Stage IF (.clk(clk), .rst(rst), .freeze(1'b0), .Branch_taken(EXE_B),
+    // MEM stage outputs
+    wire [31:0] MEM_out_ALU_res, MEM_out_data;
+    wire        MEM_out_WB_EN, MEM_out_R_EN;
+    wire [3:0]  MEM_out_Dest;
+
+    // MEM/WB register outputs
+    wire [31:0] WB_ALU_res, WB_MEM_data;
+    wire [3:0]  WB_Dest;
+    wire        WB_WB_EN, WB_MEM_R_EN;
+
+    // WB stage outputs
+    wire [31:0] WB_Result;
+    wire        WB_EN_out;
+    wire [3:0]  WB_Dest_out;
+
+    // hazard
+    wire Hazard, stall;
+    assign stall = Hazard & ~EXE_B;   // a taken branch overrides the stall
+
+
+    IF_Stage IF (.clk(clk), .rst(rst), .freeze(stall), .Branch_taken(EXE_B),
                  .BranchAddr(IF_EXE_BranchAddr), .PC(IF_pc), .Instruction(IF_instruction));
 
-    IF_Stage_Reg IF_reg (.clk(clk), .rst(rst), .freeze(1'b0), .flush(1'b0),
+    IF_Stage_Reg IF_reg (.clk(clk), .rst(rst), .freeze(stall), .flush(EXE_B),
                          .PC_in(IF_pc), .Instruction_in(IF_instruction),
                          .PC(ID_pc), .Instruction(ID_instruction));
 
@@ -52,9 +72,10 @@ module ARM(input clk, input rst);
         .PC_in(ID_pc),
         .Instruction(ID_instruction),
         .SR(EXE_ID_SR),
-        .Hazard(1'b0),
-        .Dest_WB(4'b0), .Result_WB(32'b0), .writeBackEN(1'b0),
+        .Hazard(Hazard),
+        .Dest_WB(WB_Dest_out), .Result_WB(WB_Result), .writeBackEN(WB_EN_out),
         .Val_Rn(ID_Val_Rn), .Val_Rm(ID_Val_Rm),
+        .src1(ID_src1), .src2(ID_src2),
         .imm(ID_imm),
         .shift_operand(ID_shift_operand),
         .signed_imm_24(ID_signed_imm_24),
@@ -68,7 +89,7 @@ module ARM(input clk, input rst);
     );
 
     ID_Stage_Reg ID_reg (
-        .clk(clk), .rst(rst), .flush(1'b0),
+        .clk(clk), .rst(rst), .flush(EXE_B),
         .PC_in(ID_pc_out),
         .WB_EN_in(ID_WB_EN), .MEM_R_EN_in(ID_MEM_R_EN), .MEM_W_EN_in(ID_MEM_W_EN),
         .B_in(ID_B), .S_in(ID_S), .EXE_CMD_in(ID_EXE_CMD),
@@ -131,5 +152,49 @@ module ARM(input clk, input rst);
         .Dest_out(MEM_Dest)
     );
 
+    MEM_Stage MEM (
+        .clk(clk), .rst(rst),
+        .ALU_res(MEM_ALU_res),
+        .Data(MEM_Val_Rm),
+        .WB_EN(MEM_WB_EN),
+        .MEM_R_EN(MEM_R_EN_in),
+        .MEM_W_EN(MEM_W_EN_in),
+        .Dest(MEM_Dest),
+
+        .ALU_Res_o(MEM_out_ALU_res),
+        .WB_EN_o(MEM_out_WB_EN),
+        .MEM_R_EN_o(MEM_out_R_EN),
+        .Dest_o(MEM_out_Dest),
+        .MEM_data(MEM_out_data)
+    );
+
+    MEM_Stage_Reg MEM_reg (
+        .clk(clk), .rst(rst),
+        .WB_EN(MEM_out_WB_EN),
+        .MEM_R_EN(MEM_out_R_EN),
+        .MEM_DATA(MEM_out_data),
+        .ALU_Res(MEM_out_ALU_res),
+        .Dest(MEM_out_Dest),
+
+        .MEM_DATA_o(WB_MEM_data),
+        .ALU_RES_o(WB_ALU_res),
+        .WB_Dest(WB_Dest),
+        .WB_WB_En(WB_WB_EN),
+        .MEM_R_EN_o(WB_MEM_R_EN)
+    );
+
+    WriteBackStage WB (
+        .ALU_res(WB_ALU_res),
+        .Mem_data(WB_MEM_data),
+        .MEM_R_EN(WB_MEM_R_EN),
+        .WB_EN(WB_WB_EN),
+        .Dest(WB_Dest),
+
+        .WriteData(WB_Result),
+        .WB_EN_out(WB_EN_out),
+        .Dest_out(WB_Dest_out)
+    );
+
+    
 
 endmodule

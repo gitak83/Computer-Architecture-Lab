@@ -22,7 +22,10 @@ module ID_Stage (
     output [3:0] EXE_CMD,
     output uncond_MEM_R_EN,
     output uncond_MEM_W_EN,
+    output [3:0] src1,
+    output [3:0] src2,
     output [31 : 0] PC
+    
 );
 
     assign PC = PC_in;
@@ -46,6 +49,9 @@ module ID_Stage (
     assign shift_operand = Instruction[11:0];
     assign signed_imm_24 = Instruction[23:0];
 
+    assign src1 = Rn;
+    assign src2 = src2mux;
+
     assign Dest = Rd;
     
     wire cond_out;
@@ -67,7 +73,7 @@ module ID_Stage (
     wire [8:0] allzero = 9'b0;
     wire [8:0] muxout;
 
-    wire controlsel = cond_out;
+    wire controlsel = cond_out & ~Hazard;
 
     assign muxout = controlsel ? controlout : allzero;
 

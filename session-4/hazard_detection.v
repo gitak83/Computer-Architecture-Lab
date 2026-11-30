@@ -9,10 +9,10 @@ module Unit_Detection_Hazard(
     input  [3:0] MEM_Dest,
     input        MEM_WB_EN,
 
-    output       Detected_Hazard
+    output       Hazard
 );
 
-    assign Detected_Hazard =
+    assign Hazard =
         ((src1 == EXE_Dest) && EXE_WB_EN) ||
         ((src2 == EXE_Dest) && EXE_WB_EN && Two_src) ||
 
