@@ -1,4 +1,4 @@
-module ARM(input clk, input rst, input Forwarding_EN);
+module ARM(input clk, input rst);
     wire [31:0] IF_pc, IF_instruction;
     wire [31:0] ID_pc, ID_instruction;
     wire [31:0] ID_pc_out;
@@ -59,6 +59,10 @@ module ARM(input clk, input rst, input Forwarding_EN);
 
     // hazard
     wire Hazard;
+
+    wire Forwarding_EN;
+    // Simulation setting. Replace this driver with VIO for hardware control.
+    assign Forwarding_EN = 1'b1;
     //, stall;
     //assign stall = Hazard & ~EXE_B;   // a taken branch overrides the stall
 
@@ -158,11 +162,11 @@ module ARM(input clk, input rst, input Forwarding_EN);
     );
 
     Forwarding_Unit FU (
-    .Forwarding_EN(Forwarding_EN),
-    .src1(EXE_src1), .src2(EXE_src2),
-    .MEM_Dest(MEM_Dest), .MEM_WB_EN(MEM_WB_EN),
-    .WB_Dest(WB_Dest), .WB_WB_EN(WB_WB_EN),
-    .Sel_src1(Sel_src1), .Sel_src2(Sel_src2)
+        .Forwarding_EN(Forwarding_EN),
+        .src1(EXE_src1), .src2(EXE_src2),
+        .MEM_Dest(MEM_Dest), .MEM_WB_EN(MEM_WB_EN),
+        .WB_Dest(WB_Dest), .WB_WB_EN(WB_WB_EN),
+        .Sel_src1(Sel_src1), .Sel_src2(Sel_src2)
     );
 
 

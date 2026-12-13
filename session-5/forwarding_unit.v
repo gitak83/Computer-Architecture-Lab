@@ -7,6 +7,7 @@ module Forwarding_Unit (
     always @(*) begin
         Sel_src1 = 2'b00;
         Sel_src2 = 2'b00;
+        
         if (Forwarding_EN) begin
             if      (MEM_WB_EN && MEM_Dest == src1) Sel_src1 = 2'b01;
             else if (WB_WB_EN  && WB_Dest  == src1) Sel_src1 = 2'b10;

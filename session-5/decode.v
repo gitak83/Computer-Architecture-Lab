@@ -37,6 +37,7 @@ module ID_Stage (
     wire [3:0] Rn;
     wire [3:0] Rd;
     wire [3:0] Rm;
+    wire [3:0] src2mux;
 
     assign cond   = Instruction[31:28];
     assign Mode   = Instruction[27:26];
@@ -85,7 +86,6 @@ module ID_Stage (
     assign S_out    = muxout[4];
     assign EXE_CMD  = muxout[3:0];
     
-    wire [3:0] src2mux;
 
 
     assign src2mux = uncond_MEM_W_EN ? Rd : Rm;
